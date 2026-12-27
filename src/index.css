@@ -294,3 +294,7 @@ header{position:relative;}
   .xp-row svg{grid-row:1 / span 3;}
   .xp-date,.xp-type{grid-column:2;}
 }
+
+/* folder path at the top of a window */
+.xp-path{font-size:.72rem;color:#555;}
+.xp-path button{color:#0842c4;text-decoration:underline;}

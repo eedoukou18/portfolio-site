@@ -1,7 +1,21 @@
 import { useState, useEffect } from 'react'
 
+// HOW THE WORK PAGE IS ORGANIZED
+//   category (tab)  >  type (folder)  >  project (folder)  >  files
+//
+// 1. projectTypes: the folders shown under each tab, in this order.
+//    To add a new type, add its name to the list.
+const projectTypes = {
+  creative: ['Merch', 'Brand Identity', 'UI / Product', 'Editorial'],
+  engineering: ['Product Design', 'DFM', 'Automation'],
+}
+
+// 2. projects: every project says where it belongs.
+//    category = which tab, tag = which type folder (same spelling as above).
+//    files = what is inside. A folder inside a project looks like this:
+//      { name: 'T-shirts', files: [ { src: '/work/front.jpg', name: 'Front' } ] },
 const projects = [
-    { category: 'creative', tag: 'Brand Design', title: 'Album Merch Design',
+    { category: 'creative', tag: 'Merch', title: 'Album Merch Design',
     desc: 'I designed a merch collection for a Ghanaian music artist, my bro(BaggyTheScribe), including t-shirts and singlet.',
     meta: '2026 · Photoshop, Illustrator, Pinterest, My Creative mind',
         files: [
@@ -58,6 +72,18 @@ const rates = {
 }
 
 
+// Turns the two lists above into the type folders for one tab
+function foldersFor(category) {
+  const inTab = projects.filter((p) => p.category === category)
+  // a tag that is missing from projectTypes still gets a folder, at the end
+  const names = [...new Set([...projectTypes[category], ...inTab.map((p) => p.tag)])]
+  return names.map((name) => ({
+    name,
+    files: inTab
+      .filter((p) => p.tag === name)
+      .map((p) => ({ name: p.title, desc: p.desc, meta: p.meta, files: p.files || [] })),
+  }))
+}
 
 const pages = ['home', 'work', 'rates', 'about', 'contact']
 
@@ -66,11 +92,11 @@ export default function App() {
   const [category, setCategory] = useState('creative') // which Work sub-tab is open
   const [currency, setCurrency] = useState('GHS')
   const [showPolicy, setShowPolicy] = useState(false)
-    const [openProject, setOpenProject] = useState(null) // which project window is open
+  const [openFolder, setOpenFolder] = useState(null)   // which type folder is open
   const [maxed, setMaxed] = useState(false)            // is the window full-screen?
 
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') setOpenProject(null) }
+    const onKey = (e) => { if (e.key === 'Escape') setOpenFolder(null) }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -105,7 +131,7 @@ export default function App() {
     return `$ ${Math.round(ghs * usdRate).toLocaleString()}`
   }
 
-  const visibleProjects = projects.filter((p) => p.category === category)
+  const categoryLabel = categories.find((c) => c.id === category).label
 
   return (
     <div className= {page ==='home' ? 'is-home' : ''}>
@@ -148,12 +174,12 @@ export default function App() {
             <div className="caption">Selected works</div>
 
                         <div className="desk-grid">
-              {visibleProjects.map((p) => (
-                <div className="desk-icon" key={p.title} onClick={() => {setOpenProject(p); setMaxed(false)}}>
+              {foldersFor(category).map((f) => (
+                <button className="desk-icon" key={f.name} onClick={() => { setOpenFolder(f); setMaxed(false) }}>
                   <PixelFolder size={88} />
-                  <div className="desk-tag">{p.tag}</div>
-                  <div className="desk-title">{p.title}</div>
-                </div>
+                  <div className="desk-title">{f.name}</div>
+                  <div className="desk-tag">{f.files.length} project{f.files.length === 1 ? '' : 's'}</div>
+                </button>
               ))}
             </div>
           </div>
@@ -247,30 +273,26 @@ export default function App() {
           </div>
         )}
 
-                    {page === 'work' && openProject && (
-        <div className="xp-backdrop" onClick={() => setOpenProject(null)}>
+                    {page === 'work' && openFolder && (
+        <div className="xp-backdrop" onClick={() => setOpenFolder(null)}>
           <div className={maxed ? 'xp-window max' : 'xp-window'} onClick={(e) => e.stopPropagation()}>
             <div className="xp-titlebar">
               <span className="xp-star">☆</span>
-              <span className="xp-title">{openProject.title}</span>
+              <span className="xp-title">{openFolder.name}</span>
               <div className="xp-buttons">
-                <button className="xp-btn" aria-label="Minimize" onClick={() => setOpenProject(null)}>
+                <button className="xp-btn" aria-label="Minimize" onClick={() => setOpenFolder(null)}>
                   <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="7" width="6" height="2" fill="#fff" /></svg>
                 </button>
                 <button className="xp-btn" aria-label="Maximize" onClick={() => setMaxed(!maxed)}>
                   <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" fill="none" stroke="#fff" strokeWidth="1.2" /><rect x="1" y="1" width="8" height="2.5" fill="#fff" /></svg>
                 </button>
-                <button className="xp-btn xp-close" aria-label="Close" onClick={() => setOpenProject(null)}>
+                <button className="xp-btn xp-close" aria-label="Close" onClick={() => setOpenFolder(null)}>
                   <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 2L8 8M8 2L2 8" stroke="#fff" strokeWidth="1.8" /></svg>
                 </button>
               </div>
             </div>
             <div className="xp-body">
-              <div className="xp-tag">{openProject.tag}</div>
-              <h2>{openProject.title}</h2>
-              <XPFiles key={openProject.title} project={openProject} />
-              <p>{openProject.desc}</p>
-              <div className="xp-meta">{openProject.meta}</div>
+              <XPFiles root={categoryLabel} start={openFolder} onExit={() => setOpenFolder(null)} />
             </div>
           </div>
         </div>
@@ -406,34 +428,59 @@ function FileIcon() {
   )
 }
 
-function XPFiles({ project }) {
-  const [viewing, setViewing] = useState(null)
-  const files = project.files
-    || (project.images || []).map((src) => ({ src, name: src.split('/').pop() }))
-
-  if (files.length === 0) {
-    return <div className="xp-image">This folder is empty.</div>
-  }
+// Shows one folder. Clicking a folder goes in, clicking the path goes back out.
+function XPFiles({ root, start, onExit }) {
+  const [path, setPath] = useState([start]) // the folders opened so far
+  const [viewing, setViewing] = useState(null) // the picture being enlarged
+  const folder = path[path.length - 1]
+  const files = folder.files
 
   return (
-    <div className="xp-files">
-      <div className="xp-list-head">
-        <span />
-        <span>Name</span>
-        <span>Date modified</span>
-        <span>Type</span>
+    <>
+      <nav className="xp-path" aria-label="Folder path">
+        <button onClick={onExit}>{root}</button>
+        {path.map((f, i) => (
+          <span key={i}>
+            {' › '}
+            {i === path.length - 1
+              ? <b aria-current="page">{f.name}</b>
+              : <button onClick={() => setPath(path.slice(0, i + 1))}>{f.name}</button>}
+          </span>
+        ))}
+      </nav>
+      <h2>{folder.name}</h2>
+
+      <div className="xp-files">
+        <div className="xp-list-head">
+          <span />
+          <span>Name</span>
+          <span>Date modified</span>
+          <span>Type</span>
+        </div>
+
+        {path.length > 1 && (
+          <button className="xp-row" onClick={() => setPath(path.slice(0, -1))}>
+            <PixelFolder size={22} />
+            <span className="xp-name">.. Back</span>
+          </button>
+        )}
+
+        {files.map((f, i) => (
+          <button key={i} className="xp-row" onClick={() => (f.files ? setPath([...path, f]) : setViewing(f))}>
+            {f.files ? <PixelFolder size={22} /> : <FileIcon />}
+            <span className="xp-name">{f.name}</span>
+            <span className="xp-date">{f.date || '—'}</span>
+            <span className="xp-type">{f.files ? 'File Folder' : fileTypeOf(f)}</span>
+          </button>
+        ))}
+
+        <div className="xp-statusbar">
+          {files.length === 0 ? 'This folder is empty.' : `${files.length} object${files.length === 1 ? '' : 's'}`}
+        </div>
       </div>
 
-      {files.map((f) => (
-        <button key={f.src} className="xp-row" onClick={() => setViewing(f)}>
-          <FileIcon />
-          <span className="xp-name">{f.name}</span>
-          <span className="xp-date">{f.date || '—'}</span>
-          <span className="xp-type">{fileTypeOf(f)}</span>
-        </button>
-      ))}
-
-      <div className="xp-statusbar">{files.length} object{files.length === 1 ? '' : 's'}</div>
+      {folder.desc && <p>{folder.desc}</p>}
+      {folder.meta && <div className="xp-meta">{folder.meta}</div>}
 
       {viewing && (
         <div className="xp-zoom" onClick={() => setViewing(null)}>
@@ -441,6 +488,6 @@ function XPFiles({ project }) {
           <span>{viewing.name} · click anywhere to close</span>
         </div>
       )}
-    </div>
+    </>
   )
 }
