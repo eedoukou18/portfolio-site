@@ -298,3 +298,48 @@ header{position:relative;}
 /* folder path at the top of a window */
 .xp-path{font-size:.72rem;color:#555;}
 .xp-path button{color:#0842c4;text-decoration:underline;}
+.xp-path button{padding:6px 0;}
+.linklike{padding:6px 0;}
+
+/* ---------- small screens ---------- */
+
+/* phones */
+@media(max-width:600px){
+  .wrap{padding:0 18px 56px;}
+  .nav{justify-content:space-between;gap:8px;padding:34px 18px 0;}
+  .nav button{font-size:.78rem;letter-spacing:.03em;}
+
+  .subtabs,.rates .subtabs{margin-top:32px;}
+  .subtabs button,.rates .subtabs button{
+    flex:1;margin-right:0;padding:12px 8px;font-size:.72rem;letter-spacing:.06em;line-height:1.4;
+  }
+  .desk-grid{gap:16px 12px;margin-top:28px;}
+  .desk-title{font-size:.88rem;}
+  .desk-tag{font-size:.72rem;}
+
+  .rates,.text-page{margin-top:36px;}
+  .rates-title{font-size:1.25rem;line-height:1.35;}
+  .rate-controls select{font-size:16px;} /* smaller text makes iPhones zoom in */
+  .rate-list{gap:12px;}
+  .rate-row{padding:16px;gap:14px;min-height:0;}
+  .rate-price{flex:none;max-width:55%;}
+  .rate-price small{font-size:.7rem;}
+
+  /* the project window fills the phone screen */
+  .xp-backdrop{padding:0;place-items:stretch;}
+  .xp-window{width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;}
+  .xp-titlebar{border-radius:0;padding:8px 8px 8px 12px;}
+  .xp-buttons{gap:6px;}
+  .xp-btn{width:38px;height:38px;}
+  .xp-btn[aria-label="Maximize"]{display:none;} /* already full screen */
+  .xp-body{padding:14px 16px 28px;}
+  .xp-row{padding:11px 10px;}
+}
+
+/* phones held sideways */
+@media(max-height:480px){
+  .subtabs{margin-top:20px;}
+  .desk-grid{margin-top:20px;}
+  .xp-backdrop{padding:8px;}
+  .xp-window{max-height:96vh;}
+}
