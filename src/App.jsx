@@ -19,7 +19,7 @@ const projects = [
     { category: 'creative', tag: 'Merch', title: 'Album Merch Design',
     desc: 'I designed a merch collection for a Ghanaian music artist, my bro(BaggyTheScribe), including t-shirts and singlet.',
     meta: '2026 · Photoshop, Illustrator, Pinterest, My Creative mind',
-    link: { label: 'Listen on Spotify', url: 'https://open.spotify.com/artist/3dE3BLdkImM3StHjuvc6Ry' },
+    link: { label: 'Listen on Spotify', url: 'https://open.spotify.com/album/7cyoNYHjFIqdlIYS0aaQBs?si=2P70jGkTQ4W8wW3_jqSFtQ' },
         files: [
       { src: '/work/concept 3.jpeg', name: 'INTRO GRAPHIC', date: '24/10/2026 9:36 am', type: 'JPG File' },
       { src: '/work/concept.jpeg', name: 'CONCEPT 2.jpg', date: '08/11/2026 3:34 am', type: 'JPEG File' },
