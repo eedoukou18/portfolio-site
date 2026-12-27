@@ -14,10 +14,12 @@ const projectTypes = {
 //    category = which tab, tag = which type folder (same spelling as above).
 //    files = what is inside. A folder inside a project looks like this:
 //      { name: 'T-shirts', files: [ { src: '/work/front.jpg', name: 'Front' } ] },
+//    link = optional, a link shown after the meta text.
 const projects = [
     { category: 'creative', tag: 'Merch', title: 'Album Merch Design',
     desc: 'I designed a merch collection for a Ghanaian music artist, my bro(BaggyTheScribe), including t-shirts and singlet.',
     meta: '2026 · Photoshop, Illustrator, Pinterest, My Creative mind',
+    link: { label: 'Listen on Spotify', url: 'https://open.spotify.com/artist/3dE3BLdkImM3StHjuvc6Ry' },
         files: [
       { src: '/work/concept 3.jpeg', name: 'INTRO GRAPHIC', date: '24/10/2026 9:36 am', type: 'JPG File' },
       { src: '/work/concept.jpeg', name: 'CONCEPT 2.jpg', date: '08/11/2026 3:34 am', type: 'JPEG File' },
@@ -72,7 +74,7 @@ function foldersFor(category) {
     name,
     files: inTab
       .filter((p) => p.tag === name)
-      .map((p) => ({ name: p.title, desc: p.desc, meta: p.meta, files: p.files || [] })),
+      .map((p) => ({ name: p.title, desc: p.desc, meta: p.meta, link: p.link, files: p.files || [] })),
   }))
 }
 
@@ -474,7 +476,15 @@ function XPFiles({ root, start, onExit }) {
       </div>
 
       {folder.desc && <p>{folder.desc}</p>}
-      {folder.meta && <div className="xp-meta">{folder.meta}</div>}
+      {(folder.meta || folder.link) && (
+        <div className="xp-meta">
+          {folder.meta}
+          {folder.meta && folder.link && ' · '}
+          {folder.link && (
+            <a href={folder.link.url} target="_blank" rel="noreferrer">{folder.link.label}</a>
+          )}
+        </div>
+      )}
 
       {viewing && (
         <div className="xp-zoom" onClick={() => setViewing(null)}>

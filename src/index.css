@@ -199,6 +199,7 @@ header{position:relative;}
 }
 .xp-body p{color:#222;font-size:.88rem;}
 .xp-meta{margin-top:16px;padding-top:12px;border-top:1px solid #d5d9ea;font-size:.76rem;color:#555;}
+.xp-meta a{color:#0842c4;white-space:nowrap;}
 
 
 .xp-film{margin-bottom:16px;}
