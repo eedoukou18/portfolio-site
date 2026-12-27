@@ -1,8 +1,30 @@
 import { useState, useEffect } from 'react'
 
+// HOW THE WORK PAGE IS ORGANIZED
+//   category (tab)  >  type (folder)  >  project (folder)  >  files
+//
+// 1. projectTypes: the folders shown under each tab, in this order.
+//    To add a new type, add its name to the list.
+const projectTypes = {
+  creative: ['Merch', 'Brand Identity', 'UI / Product', 'Editorial'],
+  engineering: [], // empty, so visitors see "Coming soon"
+}
+
+// 2. projects: every project says where it belongs.
+//    category = which tab, tag = which type folder (same spelling as above).
+//    files = what is inside. A folder inside a project looks like this:
+//      { name: 'T-shirts', files: [ { src: '/work/front.jpg', name: 'Front' } ] },
 const projects = [
+    { category: 'creative', tag: 'Merch', title: 'Album Merch Design',
+    desc: 'I designed a merch collection for a Ghanaian music artist, my bro(BaggyTheScribe), including t-shirts and singlet.',
+    meta: '2026 · Photoshop, Illustrator, Pinterest, My Creative mind',
+        files: [
+      { src: '/work/concept 3.jpeg', name: 'INTRO GRAPHIC', date: '24/10/2026 9:36 am', type: 'JPG File' },
+      { src: '/work/concept.jpeg', name: 'CONCEPT 2.jpg', date: '08/11/2026 3:34 am', type: 'JPEG File' },
+      { src: '/work/merch1.jpeg', name: 'merch 2', date: '08/11/2026 4:17 am', type: 'JPG File' },
+    ] },
   { category: 'creative', tag: 'Brand Identity', title: 'Nocturne Coffee — full rebrand',
-    desc: 'Logo system, packaging, and a print-first brand book for a small-batch roaster.',
+    desc: 'Logo system, pacfkaging, and a print-first brand book for a small-batch roaster.',
     meta: '2025 · Illustrator, Figma' },
   { category: 'creative', tag: 'UI / Product', title: 'Fieldnote — journaling app',
     desc: 'Design system and iOS UI for a 40k-user journaling app, from wireframe to shipped build.',
@@ -10,15 +32,6 @@ const projects = [
   { category: 'creative', tag: 'Editorial', title: 'Undercurrent — zine, issue 04',
     desc: 'Layout, typesetting, and cover illustration for an independent quarterly zine.',
     meta: '2024 · InDesign, Procreate' },
-  { category: 'engineering', tag: 'Product Design', title: 'Modular drone gimbal mount',
-    desc: '3-axis mount designed for tolerance stack-up and vibration damping, CNC-verified.',
-    meta: '2025 · SolidWorks, FEA, 6061-T6' },
-  { category: 'engineering', tag: 'DFM', title: 'Injection-molded enclosure',
-    desc: 'Redesigned a machined housing for injection molding, cutting unit cost by 61%.',
-    meta: '2024 · Fusion 360, DFM review' },
-  { category: 'engineering', tag: 'Automation', title: 'Pick-and-place test fixture',
-    desc: 'Pneumatic fixture for end-of-line testing, cut cycle time from 40s to 12s per unit.',
-    meta: '2023 · SolidWorks, pneumatics' },
 ]
 
 const skills = {
@@ -50,6 +63,18 @@ const rates = {
 }
 
 
+// Turns the two lists above into the type folders for one tab
+function foldersFor(category) {
+  const inTab = projects.filter((p) => p.category === category)
+  // a tag that is missing from projectTypes still gets a folder, at the end
+  const names = [...new Set([...projectTypes[category], ...inTab.map((p) => p.tag)])]
+  return names.map((name) => ({
+    name,
+    files: inTab
+      .filter((p) => p.tag === name)
+      .map((p) => ({ name: p.title, desc: p.desc, meta: p.meta, files: p.files || [] })),
+  }))
+}
 
 const pages = ['home', 'work', 'rates', 'about', 'contact']
 
@@ -58,11 +83,11 @@ export default function App() {
   const [category, setCategory] = useState('creative') // which Work sub-tab is open
   const [currency, setCurrency] = useState('GHS')
   const [showPolicy, setShowPolicy] = useState(false)
-    const [openProject, setOpenProject] = useState(null) // which project window is open
+  const [openFolder, setOpenFolder] = useState(null)   // which type folder is open
   const [maxed, setMaxed] = useState(false)            // is the window full-screen?
 
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') setOpenProject(null) }
+    const onKey = (e) => { if (e.key === 'Escape') setOpenFolder(null) }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -97,7 +122,8 @@ export default function App() {
     return `$ ${Math.round(ghs * usdRate).toLocaleString()}`
   }
 
-  const visibleProjects = projects.filter((p) => p.category === category)
+  const folders = foldersFor(category)
+  const categoryLabel = categories.find((c) => c.id === category).label
 
   return (
     <div className= {page ==='home' ? 'is-home' : ''}>
@@ -137,15 +163,17 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <div className="caption">Selected works</div>
+            {folders.length > 0
+              ? <div className="caption">Selected works</div>
+              : <div className="coming-soon">Coming soon</div>}
 
                         <div className="desk-grid">
-              {visibleProjects.map((p) => (
-                <div className="desk-icon" key={p.title} onClick={() => {setOpenProject(p); setMaxed(false)}}>
+              {folders.map((f) => (
+                <button className="desk-icon" key={f.name} onClick={() => { setOpenFolder(f); setMaxed(false) }}>
                   <PixelFolder size={88} />
-                  <div className="desk-tag">{p.tag}</div>
-                  <div className="desk-title">{p.title}</div>
-                </div>
+                  <div className="desk-title">{f.name}</div>
+                  <div className="desk-tag">{f.files.length} project{f.files.length === 1 ? '' : 's'}</div>
+                </button>
               ))}
             </div>
           </div>
@@ -239,30 +267,26 @@ export default function App() {
           </div>
         )}
 
-              {page === 'work' && openProject && (
-        <div className="xp-backdrop" onClick={() => setOpenProject(null)}>
+                    {page === 'work' && openFolder && (
+        <div className="xp-backdrop" onClick={() => setOpenFolder(null)}>
           <div className={maxed ? 'xp-window max' : 'xp-window'} onClick={(e) => e.stopPropagation()}>
             <div className="xp-titlebar">
               <span className="xp-star">☆</span>
-              <span className="xp-title">{openProject.title}</span>
+              <span className="xp-title">{openFolder.name}</span>
               <div className="xp-buttons">
-                <button className="xp-btn" aria-label="Minimize" onClick={() => setOpenProject(null)}>
+                <button className="xp-btn" aria-label="Minimize" onClick={() => setOpenFolder(null)}>
                   <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="7" width="6" height="2" fill="#fff" /></svg>
                 </button>
                 <button className="xp-btn" aria-label="Maximize" onClick={() => setMaxed(!maxed)}>
                   <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" fill="none" stroke="#fff" strokeWidth="1.2" /><rect x="1" y="1" width="8" height="2.5" fill="#fff" /></svg>
                 </button>
-                <button className="xp-btn xp-close" aria-label="Close" onClick={() => setOpenProject(null)}>
+                <button className="xp-btn xp-close" aria-label="Close" onClick={() => setOpenFolder(null)}>
                   <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 2L8 8M8 2L2 8" stroke="#fff" strokeWidth="1.8" /></svg>
                 </button>
               </div>
             </div>
             <div className="xp-body">
-              <div className="xp-tag">{openProject.tag}</div>
-              <h2>{openProject.title}</h2>
-              <div className="xp-image">Project images go here</div>
-              <p>{openProject.desc}</p>
-              <div className="xp-meta">{openProject.meta}</div>
+              <XPFiles root={categoryLabel} start={openFolder} onExit={() => setOpenFolder(null)} />
             </div>
           </div>
         </div>
@@ -292,6 +316,53 @@ export default function App() {
     </div>
   )
 }
+}
+
+function XPGallery({ images, title }) {
+  const [i, setI] = useState(0)
+  const [zoom, setZoom] = useState(false)
+  const n = images.length
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'ArrowLeft') setI((v) => (v - 1 + n) % n)
+      if (e.key === 'ArrowRight') setI((v) => (v + 1) % n)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [n])
+
+  return (
+    <div className="xp-film">
+      <div className="xp-stage">
+        {n > 1 && (
+          <button className="xp-arrow left" aria-label="Previous" onClick={() => setI((i - 1 + n) % n)}>‹</button>
+        )}
+        <img src={images[i]} alt={`${title} ${i + 1}`} onClick={() => setZoom(true)} />
+        {n > 1 && (
+          <button className="xp-arrow right" aria-label="Next" onClick={() => setI((i + 1) % n)}>›</button>
+        )}
+      </div>
+      <div className="xp-status">{i + 1} of {n} · click the picture to enlarge</div>
+
+      {n > 1 && (
+        <div className="xp-thumbs">
+          {images.map((src, k) => (
+            <button key={src} className={k === i ? 'active' : ''} onClick={() => setI(k)}>
+              <img src={src} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {zoom && (
+        <div className="xp-zoom" onClick={() => setZoom(false)}>
+          <img src={images[i]} alt={title} />
+          <span>Click anywhere to close</span>
+        </div>
+      )}
+    </div>
+  )
 }
 
 // Each letter = one pixel. K=black L=light yellow Y=yellow
@@ -328,5 +399,89 @@ function PixelFolder({ size = 72 }) {
         )
       )}
     </svg>
+  )
+}
+
+
+function fileTypeOf(f) {
+  if (f.type) return f.type
+  const ext = (f.src.split('.').pop() || '').toLowerCase()
+  if (ext === 'jpg') return 'JPG File'
+  if (ext === 'jpeg') return 'JPEG File'
+  return ext.toUpperCase() + ' File'
+}
+
+function FileIcon() {
+  return (
+    <svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true">
+      <path d="M2 1h11l5 5v15H2z" fill="#fff" stroke="#5a6b9a" />
+      <path d="M13 1v5h5" fill="#dfe6f8" stroke="#5a6b9a" />
+      <rect x="4.5" y="9" width="11" height="9" fill="#3b7bf5" />
+      <path d="M4.5 18l3.5-4 2.5 2.5 2-2 3 3.5z" fill="#fff" />
+    </svg>
+  )
+}
+
+// Shows one folder. Clicking a folder goes in, clicking the path goes back out.
+function XPFiles({ root, start, onExit }) {
+  const [path, setPath] = useState([start]) // the folders opened so far
+  const [viewing, setViewing] = useState(null) // the picture being enlarged
+  const folder = path[path.length - 1]
+  const files = folder.files
+
+  return (
+    <>
+      <nav className="xp-path" aria-label="Folder path">
+        <button onClick={onExit}>{root}</button>
+        {path.map((f, i) => (
+          <span key={i}>
+            {' › '}
+            {i === path.length - 1
+              ? <b aria-current="page">{f.name}</b>
+              : <button onClick={() => setPath(path.slice(0, i + 1))}>{f.name}</button>}
+          </span>
+        ))}
+      </nav>
+      <h2>{folder.name}</h2>
+
+      <div className="xp-files">
+        <div className="xp-list-head">
+          <span />
+          <span>Name</span>
+          <span>Date modified</span>
+          <span>Type</span>
+        </div>
+
+        {path.length > 1 && (
+          <button className="xp-row" onClick={() => setPath(path.slice(0, -1))}>
+            <PixelFolder size={22} />
+            <span className="xp-name">.. Back</span>
+          </button>
+        )}
+
+        {files.map((f, i) => (
+          <button key={i} className="xp-row" onClick={() => (f.files ? setPath([...path, f]) : setViewing(f))}>
+            {f.files ? <PixelFolder size={22} /> : <FileIcon />}
+            <span className="xp-name">{f.name}</span>
+            <span className="xp-date">{f.date || '—'}</span>
+            <span className="xp-type">{f.files ? 'File Folder' : fileTypeOf(f)}</span>
+          </button>
+        ))}
+
+        <div className="xp-statusbar">
+          {files.length === 0 ? 'This folder is empty.' : `${files.length} object${files.length === 1 ? '' : 's'}`}
+        </div>
+      </div>
+
+      {folder.desc && <p>{folder.desc}</p>}
+      {folder.meta && <div className="xp-meta">{folder.meta}</div>}
+
+      {viewing && (
+        <div className="xp-zoom" onClick={() => setViewing(null)}>
+          <img src={viewing.src} alt={viewing.name} />
+          <span>{viewing.name} · click anywhere to close</span>
+        </div>
+      )}
+    </>
   )
 }
