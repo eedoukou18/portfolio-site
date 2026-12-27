@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react'
 //    To add a new type, add its name to the list.
 const projectTypes = {
   creative: ['Merch', 'Brand Identity', 'UI / Product', 'Editorial'],
-  engineering: ['Product Design', 'DFM', 'Automation'],
+  engineering: [], // empty, so visitors see "Coming soon"
 }
 
 // 2. projects: every project says where it belongs.
@@ -32,15 +32,6 @@ const projects = [
   { category: 'creative', tag: 'Editorial', title: 'Undercurrent — zine, issue 04',
     desc: 'Layout, typesetting, and cover illustration for an independent quarterly zine.',
     meta: '2024 · InDesign, Procreate' },
-  { category: 'engineering', tag: 'Product Design', title: 'Modular drone gimbal mount',
-    desc: '3-axis mount designed for tolerance stack-up and vibration damping, CNC-verified.',
-    meta: '2025 · SolidWorks, FEA, 6061-T6' },
-  { category: 'engineering', tag: 'DFM', title: 'Injection-molded enclosure',
-    desc: 'Redesigned a machined housing for injection molding, cutting unit cost by 61%.',
-    meta: '2024 · Fusion 360, DFM review' },
-  { category: 'engineering', tag: 'Automation', title: 'Pick-and-place test fixture',
-    desc: 'Pneumatic fixture for end-of-line testing, cut cycle time from 40s to 12s per unit.',
-    meta: '2023 · SolidWorks, pneumatics' },
 ]
 
 const skills = {
@@ -131,6 +122,7 @@ export default function App() {
     return `$ ${Math.round(ghs * usdRate).toLocaleString()}`
   }
 
+  const folders = foldersFor(category)
   const categoryLabel = categories.find((c) => c.id === category).label
 
   return (
@@ -171,10 +163,12 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <div className="caption">Selected works</div>
+            {folders.length > 0
+              ? <div className="caption">Selected works</div>
+              : <div className="coming-soon">Coming soon</div>}
 
                         <div className="desk-grid">
-              {foldersFor(category).map((f) => (
+              {folders.map((f) => (
                 <button className="desk-icon" key={f.name} onClick={() => { setOpenFolder(f); setMaxed(false) }}>
                   <PixelFolder size={88} />
                   <div className="desk-title">{f.name}</div>

@@ -301,6 +301,9 @@ header{position:relative;}
 .xp-path button{padding:6px 0;}
 .linklike{padding:6px 0;}
 
+/* shown on a Work tab that has no projects yet */
+.coming-soon{margin-top:96px;text-align:center;font-size:1.4rem;font-weight:700;}
+
 /* ---------- small screens ---------- */
 
 /* phones */
