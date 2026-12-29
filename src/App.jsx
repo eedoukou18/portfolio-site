@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react'
 // 1. projectTypes: the folders shown under each tab, in this order.
 //    To add a new type, add its name to the list.
 const projectTypes = {
-  creative: ['Merch', 'Brand Identity', 'UI / Product', 'Editorial'],
+  creative: ['Merch Projects', 'Brand Identity Design', 'UI / UX', 'Editorial'],
   engineering: [], // empty, so visitors see "Coming soon"
 }
 
@@ -15,27 +15,60 @@ const projectTypes = {
 //    files = what is inside. A folder inside a project looks like this:
 //      { name: 'T-shirts', files: [ { src: '/work/front.jpg', name: 'Front' } ] },
 const projects = [
-    { category: 'creative', tag: 'Merch', title: 'Album Merch Design',
+
+  // MERCH DESIGN PROJECTS FOLDER
+    { category: 'creative', tag: 'Merch Projects', title: 'Album Merch Design',
     desc: 'I designed a merch collection for a Ghanaian music artist, my bro(BaggyTheScribe), including t-shirts and singlet.',
     meta: '2026 · Photoshop, Illustrator, Pinterest, My Creative mind',
+    link: {label: 'Listen on Spotify', url:'https://open.spotify.com/album/7cyoNYHjFIqdlIYS0aaQBs?si=2P70jGkTQ4W8wW3_jqSFtQ'},
         files: [
       { src: '/work/concept 3.jpeg', name: 'INTRO GRAPHIC', date: '24/10/2026 9:36 am', type: 'JPG File' },
       { src: '/work/concept.jpeg', name: 'CONCEPT 2.jpg', date: '08/11/2026 3:34 am', type: 'JPEG File' },
-      { src: '/work/merch1.jpeg', name: 'merch 2', date: '08/11/2026 4:17 am', type: 'JPG File' },
+      { src: '/work/merch1.jpeg', name: 'CONCEPT 3', date: '08/11/2026 4:17 am', type: 'JPG File' },
     ] },
-  { category: 'creative', tag: 'Brand Identity', title: 'Nocturne Coffee — full rebrand',
-    desc: 'Logo system, pacfkaging, and a print-first brand book for a small-batch roaster.',
-    meta: '2025 · Illustrator, Figma' },
-  { category: 'creative', tag: 'UI / Product', title: 'Fieldnote — journaling app',
+
+  { category: 'creative', tag: 'Merch Projects', title: 'Asopatii Slipper Design Project',
+    desc: 'Design of a slipper for a Ghanaian brand(name to be disclosed later), including 3D modeling and rendering.',
+    meta: '2026 · Photoshop, Fusion 360' },
+
+
+    // BRAND IDENTITY DESIGN PROJECTS FOLDER
+  { category: 'creative', tag: 'Brand Identity Design', title: 'Agritel Brand identity Redesign',
+    desc: 'Logo system, packaging, design system for agritech startup.',
+    meta: '2026 · Photoshop, Figma' },
+
+  { category: 'creative', tag: 'UI / UX', title: 'Fieldnote — journaling app',
     desc: 'Design system and iOS UI for a 40k-user journaling app, from wireframe to shipped build.',
     meta: '2024 · Figma, SwiftUI' },
+
+    //EDITORIAL DESIGN PROJECTS FOLDER
   { category: 'creative', tag: 'Editorial', title: 'Undercurrent — zine, issue 04',
     desc: 'Layout, typesetting, and cover illustration for an independent quarterly zine.',
     meta: '2024 · InDesign, Procreate' },
 ]
+const skillIcons = { 
+'Figma': 'figma',  
+'Illustrator': 'illustrator',
+'Photoshop': 'photoshop',
+'Autodesk Inventor': 'inventor',
+'Autodesk CFD': 'autodesk',
+'AutoCAD': 'autocad',
+'SolidWorks': 'solidworks',
+'Fusion 360': 'fusion',
+'MATLAB': 'matlab',
+'Layout': 'figma',
+'UI Design': 'figma',
+Wireframing: 'figma',
+'UX Design': 'figma',
+'Prototyping': 'figma',
+'Design Systems': 'figma',
+'Typesetting': 'indesign',
+'Editorial Design': 'indesign',
+'Brand Systems': 'photoshop',
+}
 
 const skills = {
-  creative: ['Figma', 'Illustrator', 'Photoshop', 'Motion Design','Art Covers', 'Brand Systems', 'Typography', 'UI Design'],
+  creative: ['Figma', 'Illustrator', 'Photoshop', 'Motion Design','Art Covers', 'Brand Systems', 'Typography', 'UI Design', 'UX Design', 'Wireframing', 'Prototyping', 'Design Systems', 'Layout', 'Typesetting', 'Editorial Design'],
   engineering: ['Autodesk Inventor','Autodesk CFD', 'AutoCAD', 'SolidWorks', 'Fusion 360', 'GD&T', 'MATLAB', 'FEA', 'DFM', 'CNC', '3D Printing'],
 }
 
@@ -76,7 +109,7 @@ function foldersFor(category) {
   }))
 }
 
-const pages = ['home', 'work', 'rates', 'about', 'contact']
+const pages = ['home', 'work', 'personal projects','rates', 'about', 'contact']
 
 export default function App() {
   const [page, setPage] = useState('home')          // which top tab is open
@@ -253,7 +286,9 @@ export default function App() {
               <div key={c.id}>
                 <h3>{c.label}</h3>
                 <div className="skills">
-                  {skills[c.id].map((s) => <span key={s}>{s}</span>)}
+                  {skills[c.id].map((s) => (
+                    <span key={s}>
+                      {skillIcons[s] && <img src={`/icons/${skillIcons[s]}.svg`} alt="" />}{s}</span>))}
                 </div>
               </div>
             ))}
@@ -262,8 +297,10 @@ export default function App() {
 
         {page === 'contact' && (
           <div className="text-page">
-            <h2>Contact</h2>
-            <p>Let's talk — <a href="mailto:assuahackah083@gmail.com">assuahackah083@gmail.com</a></p>
+            <h1>Have a project in mind?</h1>
+            <h2>Let's work together</h2>
+            <p>Let's talk — <a href="mailto:assuahackah083@gmail.com">Mail Me</a></p>
+            <p>WhatsApp — <a href="https://wa.me/233594506401?text=Hi%20Emmanuel%2C%20I%20saw%20your%20portfolio" target="_blank" rel="noreferrer">Chat with me</a></p>
           </div>
         )}
 
@@ -474,7 +511,7 @@ function XPFiles({ root, start, onExit }) {
       </div>
 
       {folder.desc && <p>{folder.desc}</p>}
-      {folder.meta && <div className="xp-meta">{folder.meta}</div>}
+      {folder.meta && <div className="xp-meta">{folder.meta}{folder.link && <> · <a href={folder.link.url} target="_blank" rel="noreferrer" style={{ color: '#0842c4' }}>{folder.link.label}</a></>}</div>}
 
       {viewing && (
         <div className="xp-zoom" onClick={() => setViewing(null)}>
